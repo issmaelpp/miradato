@@ -29,16 +29,20 @@ return new class extends Migration
             $table->timestamp('scraped_at')->useCurrent();
             $table->char('content_hash', 64);
             $table->string('status')->default(ScrapedPostStatus::Pendiente->value);
-            $table->foreignUuid('possible_duplicate_of_id')
-                ->nullable()
-                ->constrained('scraped_posts')
-                ->nullOnDelete();
+            $table->uuid('possible_duplicate_of_id')->nullable();
             $table->timestamps();
 
             $table->unique(['source_id', 'url_hash']);
             $table->index(['source_id', 'status']);
             $table->index('content_hash');
             $table->index('possible_duplicate_of_id');
+        });
+
+        Schema::table('scraped_posts', function (Blueprint $table) {
+            $table->foreign('possible_duplicate_of_id')
+                ->references('id')
+                ->on('scraped_posts')
+                ->nullOnDelete();
         });
     }
 
